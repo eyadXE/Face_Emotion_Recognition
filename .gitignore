@@ -13,3 +13,6 @@ weights/resnet50_lr1e-4.pt
 # Course documents (contain student IDs)
 *.pdf
 *.pptx
+
+# Phase 2 presentation (no student IDs)
+!Phase2_FER_Presentation.pptx
