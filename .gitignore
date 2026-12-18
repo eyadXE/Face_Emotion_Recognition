@@ -1,0 +1,15 @@
+# Python environment and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Dataset cache (downloaded and rebuilt automatically by data.py)
+data/
+
+# Weights the app does not need (the notebook keeps their results in the .json files)
+weights/pipeline_check.pt
+weights/resnet50_lr1e-4.pt
+
+# Course documents (contain student IDs)
+*.pdf
+*.pptx

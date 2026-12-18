@@ -1,0 +1,26 @@
+# Exact versions this project was built and tested with (Python 3.13, Windows 11).
+#
+# PyTorch is pinned to a CUDA 12.6 build on purpose: newer CUDA builds dropped
+# support for older NVIDIA cards such as the GTX 1050 Ti. This build also runs
+# on the CPU when no NVIDIA GPU is available.
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.8.0+cu126
+torchvision==0.23.0+cu126
+
+# Models, data and plots
+timm==1.0.32
+numpy==2.5.5
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.10.0
+opencv-python==5.1.0.95
+pillow==13.0.0
+kagglehub==1.0.3
+
+# Demo app
+streamlit==1.68.0
+
+# Notebook
+ipykernel==7.4.0
+ipywidgets==8.1.9
+nbconvert==7.18.0
