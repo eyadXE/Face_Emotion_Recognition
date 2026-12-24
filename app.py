@@ -1,5 +1,4 @@
 """Streamlit demo. Run with:  streamlit run app.py"""
-import json
 import sys
 import time
 
@@ -12,31 +11,18 @@ from PIL import Image, ImageOps
 
 import diagrams
 import faces
-from data import CLASSES, preprocess, to_input
+from data import CLASSES, preprocess
+from explain import occlusion_map, overlay
+from inference import DEFAULT_MODEL, available_models, best_validation_accuracy, load_model, predict, predict_ensemble
 from models import MODELS, count_parameters
-from train import DEVICE, WEIGHTS
+from train import DEVICE
 
 st.set_page_config(page_title="Facial Emotion Recognition", page_icon="🙂", layout="wide")
-
-
-# ---------- loading and prediction ----------
-@st.cache_resource(show_spinner="Loading model...")
-def load_model(name):
-    model = MODELS[name]()
-    model.load_state_dict(torch.load(WEIGHTS / f"{name}.pt", map_location="cpu", weights_only=True))
-    return model.to(DEVICE).eval()
 
 
 @st.cache_resource
 def load_detector():
     return faces.create_detector()
-
-
-def predict(model, crops):
-    """RGB face crops -> one row of 7 probabilities per face."""
-    x = np.stack([preprocess(c) for c in crops])
-    with torch.no_grad():
-        return model(to_input(x).to(DEVICE)).softmax(1).cpu().numpy()
 
 
 def show_probabilities(probs, place=st):
@@ -54,32 +40,30 @@ def show_probabilities(probs, place=st):
 
 
 # ---------- sidebar ----------
-# A model is ready when its training log exists (it is written when training ends).
-ready = [n for n in MODELS if (WEIGHTS / f"{n}.json").exists() and (WEIGHTS / f"{n}.pt").exists()]
+ready = available_models()
 if not ready:
     st.error("No trained models found. Copy the `weights` folder next to app.py, or train the models in the notebook.")
     st.stop()
 
 
 def label(name):
-    title, _, kind, _ = diagrams.INFO[name]
+    title, kind, _ = diagrams.INFO[name]
     return f"{kind.capitalize()}: {title}"
 
 
 with st.sidebar:
     st.header("Model")
-    name = st.selectbox("Choose a model", ready, format_func=label)
+    name = st.selectbox("Choose a model", ready, format_func=label,
+                        index=ready.index(DEFAULT_MODEL) if DEFAULT_MODEL in ready else 0)
     model = load_model(name)
-    history = json.loads((WEIGHTS / f"{name}.json").read_text())
     left, right = st.columns(2)
     left.metric("Parameters", f"{count_parameters(model) / 1e6:.1f} M")
-    right.metric("Val. accuracy", f"{max(h['val_acc'] for h in history):.1%}")
-    st.caption(f"Member: {diagrams.INFO[name][1]}")
+    right.metric("Val. accuracy", f"{best_validation_accuracy(name):.1%}")
     st.caption(f"Running on: {torch.cuda.get_device_name(0) if DEVICE == 'cuda' else 'CPU'}")
     if len(ready) < len(MODELS):
         st.caption(f"{len(ready)} of {len(MODELS)} models are trained.")
 
-title, _, _, idea = diagrams.INFO[name]
+title, _, idea = diagrams.INFO[name]
 st.title("Facial Emotion Recognition")
 view = st.segmented_control("View", ["Live webcam", "Upload image", "Model architecture"],
                             default="Live webcam", label_visibility="collapsed") or "Live webcam"
@@ -130,13 +114,21 @@ def show_upload():
             k = st.selectbox("Face", range(len(boxes)), format_func=lambda i: f"Face {i + 1}")
         st.subheader(f"{CLASSES[probs[k].argmax()].capitalize()} ({probs[k].max():.0%})")
         show_probabilities(probs[k])
-        st.image(preprocess(crops[k]), caption="What the model sees (48x48)", width=120)
+        seen = preprocess(crops[k])
+        a, b = st.columns(2)
+        a.image(cv2.resize(seen, (240, 240), interpolation=cv2.INTER_NEAREST), caption="What the model sees (48x48)")
+        if b.toggle("Explain", help="Covers one part of the face at a time. Bright areas mattered most for this prediction."):
+            b.image(overlay(seen, occlusion_map(model, seen)[1]), caption="Areas the prediction relied on")
 
     if len(ready) > 1 and st.toggle("Compare all models on this face"):
         table = []
         for n in ready:
             p = predict(load_model(n), [crops[k]])[0]
-            table.append({"model": diagrams.INFO[n][0], "type": diagrams.INFO[n][2],
+            table.append({"model": diagrams.INFO[n][0], "type": diagrams.INFO[n][1],
+                          "prediction": CLASSES[p.argmax()], "confidence": f"{p.max():.0%}"})
+        if len(ready) == len(MODELS):
+            p = predict_ensemble([crops[k]])[0]
+            table.append({"model": "Ensemble of all 8", "type": "ensemble",
                           "prediction": CLASSES[p.argmax()], "confidence": f"{p.max():.0%}"})
         st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
 

@@ -1,0 +1,10 @@
+.git
+env
+.venv
+data
+onnx
+docs
+tests
+*.ipynb
+*.pptx
+**/__pycache__
