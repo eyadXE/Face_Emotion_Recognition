@@ -1,0 +1,12 @@
+# The HTTP API and the tests on a CPU-only machine (Docker, CI).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu
+timm==1.0.32
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+opencv-python-headless==5.1.0.95
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.36

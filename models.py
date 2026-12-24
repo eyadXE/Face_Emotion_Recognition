@@ -33,7 +33,7 @@ def classifier(features, dropout):
     return nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(dropout), nn.Linear(features, N_CLASSES))
 
 
-# ---------- Eyad: mini conv-transformer ----------
+# ---------- Conv-transformer ----------
 class ToTokens(nn.Module):
     """Turn the 12 x 12 feature map into 144 tokens and add a learned position to each."""
 
@@ -81,7 +81,7 @@ def conv_transformer(dim=256):
     ))
 
 
-# ---------- Zeyad: SE-ResNet ----------
+# ---------- SE-ResNet ----------
 class SEBlock(nn.Module):
     """Residual block with channel attention (squeeze-and-excitation)."""
 
@@ -110,7 +110,7 @@ def se_resnet():
     ))
 
 
-# ---------- Amr: Gabor-CNN ----------
+# ---------- Gabor-CNN ----------
 class GaborLayer(nn.Module):
     """40 fixed Gabor filters (8 orientations x 5 scales). They are never trained.
 
@@ -154,7 +154,7 @@ def gabor_cnn():
     ))
 
 
-# ---------- Fahd: lightweight CNN ----------
+# ---------- Light CNN ----------
 class LightBlock(nn.Module):
     """Widen (1x1), filter each channel separately (3x3 depthwise), shrink (1x1)."""
 

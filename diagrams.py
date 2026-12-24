@@ -12,22 +12,22 @@ COLORS = {"input": "#ececec", "conv": "#cce3fd", "attention": "#fddcc8", "fixed"
 LEGEND = {"input": "input / preparation", "conv": "convolution", "attention": "uses attention",
           "fixed": "fixed filters (not trained)", "output": "classifier"}
 
-INFO = {  # title, member, type, main idea
-    "conv_transformer": ("Conv-transformer", "Eyad", "custom",
+INFO = {  # title, type, main idea
+    "conv_transformer": ("Conv-transformer", "custom",
         "Convolutions find local details such as the edges of the eyes and mouth. Self-attention then relates distant parts of the face to each other."),
-    "se_resnet": ("SE-ResNet", "Zeyad", "custom",
+    "se_resnet": ("SE-ResNet", "custom",
         "A residual network with channel attention: in every block the network learns which feature maps are useful for this face and turns the others down."),
-    "gabor_cnn": ("Gabor-CNN", "Amr", "custom",
+    "gabor_cnn": ("Gabor-CNN", "custom",
         "Classic pattern recognition plus deep learning: 40 fixed Gabor filters find lines and edges at 8 angles and 5 sizes, and a VGG-style CNN learns from them."),
-    "light_cnn": ("Light CNN", "Fahd", "custom",
+    "light_cnn": ("Light CNN", "custom",
         "Each convolution is split into cheap steps (depthwise separable), so the network needs far fewer parameters."),
-    "vit_s16": ("ViT-S/16", "Eyad", "prebuilt",
+    "vit_s16": ("ViT-S/16", "prebuilt",
         "The image is cut into 16x16 patches and every patch looks at every other patch through self-attention. Pretrained on ImageNet."),
-    "resnet50": ("ResNet-50", "Zeyad", "prebuilt",
+    "resnet50": ("ResNet-50", "prebuilt",
         "A 50-layer network whose skip connections let the signal jump over blocks, which makes deep networks trainable. Pretrained on ImageNet."),
-    "vgg16": ("VGG-16", "Amr", "prebuilt",
+    "vgg16": ("VGG-16", "prebuilt",
         "Simple stacks of 3x3 convolutions followed by max pooling. We use the batch-norm version and only its 13 convolutional layers. Pretrained on ImageNet."),
-    "efficientnet_b0": ("EfficientNet-B0", "Fahd", "prebuilt",
+    "efficientnet_b0": ("EfficientNet-B0", "prebuilt",
         "Inverted residual blocks with channel attention, with depth, width and image size balanced for efficiency. Pretrained on ImageNet."),
 }
 

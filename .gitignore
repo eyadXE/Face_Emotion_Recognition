@@ -10,9 +10,14 @@ data/
 weights/pipeline_check.pt
 weights/resnet50_lr1e-4.pt
 
-# Course documents (contain student IDs)
+# Exported by export_onnx.py
+onnx/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+env/
+
+# Course documents
 *.pdf
 *.pptx
-
-# Phase 2 presentation (no student IDs)
-!Phase2_FER_Presentation.pptx
